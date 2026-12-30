@@ -71,19 +71,26 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - **`OpsiTambahan`**: `Kode (A)`, `Nama Opsi (B)`, `Tipe Hitung (C: per_satuan/tetap)`, `Biaya Min (D)`, `Biaya Max (E)`, `Berlaku Untuk Kategori (F)`, `Aktif (G: YA/TIDAK)`, `Catatan (H)`.
   - **`Pengaturan`**: `Kunci (A)`, `Nilai (B)`, `Keterangan (C)` (`WHATSAPP`, `CATATAN_ESTIMASI`, `VERSI_HARGA`).
 - **Logika Bisnis & Formula Hitung Estimasi Aktif:**
-  - Alur ramah pemula berbasis **milestone stepper 4 tahap** (`Jenis Pekerjaan` -> `Model & Bahan` -> `Isi Ukuran` -> `Kirim WhatsApp`) yang otomatis memperbarui status aktif/selesai.
-  - Langkah 1 & 2 berupa **panel ringkas dengan 2 dropdown** (`Kategori pekerjaan` & `Model & bahan` lengkap dengan kisaran tarif pada opsi dropdown) berdampingan dengan **preview ilustrasi flat vector SVG custom** (`Pagar & Pintu`, `Kanopi`, `Pintu Harmonika`, `Railing & Teralis`, serta fallback metalworks) yang berubah otomatis sesuai kategori terpilih.
-  - Dilengkapi **sketsa flat vector panduan arah ukur** dan tombol contoh ukuran cepat untuk pemula.
-  - Rumus: `m2` (`Panjang x Lebar/Tinggi`), `m1` (`Panjang total jalur`), `unit` (`Jumlah`), dengan minimal order otomatis, opsi tambahan (`tetap` / `per_satuan`), multi-item keranjang estimasi, serta pembuat pesan WhatsApp otomatis ke `0877-7636-3120` (`6287776363120`, atau mengikuti sel `WHATSAPP` di tab `Pengaturan` Spreadsheet).
+  - Posisi section `#estimasi` tepat di bawah Hero (`#beranda`) dalam kondisi awal tertutup dengan banner **"MAU CEK HARGA?"** dan tombol dropdown **"Buka Simulasi Biaya"** (otomatis terbuka juga saat klik CTA Hero atau menu `Simulasi Harga`).
+  - Alur 4 langkah dengan **badge nomor bulat menonjol** (`1`, `2`, `3`, `4`) dan milestone stepper:
+    1. **Pilih jenis pekerjaan:** tombol dropdown buka-tutup yang menampilkan grid kartu kategori dengan **ilustrasi flat vector SVG custom** (`Pagar & Pintu`, `Kanopi`, `Pintu Harmonika`, `Railing & Teralis`, plus fallback metalworks).
+    2. **Pilih model & bahan:** tombol dropdown buka-tutup yang menampilkan daftar kartu model beserta spesifikasi dan tarif satuan.
+    3. **Masukkan perkiraan ukuran:** sketsa flat vector panduan arah ukur, tombol contoh ukuran cepat, input dimensi, dan opsi tambahan.
+    4. **Ringkasan estimasi:** panel kanan sticky dengan rincian biaya, keranjang multi-item, total kisaran, dan tombol kirim WhatsApp.
+  - Rumus: `m2` (`Panjang x Lebar/Tinggi`), `m1` (`Panjang total jalur`), `unit` (`Jumlah`), minimal order otomatis, opsi tambahan (`tetap` / `per_satuan`), WA tujuan **`08777-6363-120`** (`6287776363120`, atau mengikuti sel `WHATSAPP` di tab `Pengaturan` Spreadsheet).
   - Client-side caching di memori + `localStorage` (`TTL 5 menit`) dengan tombol `Muat ulang harga`; tanpa harga dummy di frontend (state `Loading`, `Error`, `Empty`).
 - **Standar UI, UX, Motion & SEO Aktif:**
-  - Identitas visual: `#D62A1E`, `#A80F08`, `#181818`, `#F7F5F2`, `Plus Jakarta Sans`, radius tegas `4/6/8px`, `tabular-nums`.
+  - Identitas visual: `#D62A1E`, `#A80F08`, `#181818`, `#F7F5F2`, `Plus Jakarta Sans`, `tabular-nums`.
   - Dial: `ENERGY 2 / RHYTHM 3 / MOTION 2`.
-  - **R-37 Owner Override:** Gaya tombol *fill the color* (sapuan `background-size` halus dari kiri ke kanan) + *outer glow* tipis diterapkan ke seluruh tombol atas permintaan pemilik (nonaktif pada `prefers-reduced-motion`).
-  - Seluruh garis bar eyebrow dihapus dan diganti ikon SVG geometris relevan per section; bug hover `.nav__cta` diperbaiki; tombol melayang `Back to top` sejajar di kiri `Konsultasi GRATIS` dalam `.floating-actions`.
-  - Smooth scrolling lintas-OS yang aman terhadap drag scrollbar OS (deteksi selisih `lastProgrammaticY` pada event `scroll`, pemutusan otomatis pada `pointerdown`/`mouseup`/`blur`/`mouseleave`, tanpa `will-change` permanen pada `.reveal`) serta animasi entrance scroll berurutan.
-  - SEO lengkap: meta title/description/keywords area Jawa Timur (**Surabaya, Sidoarjo, Gresik, Malang, Lamongan, dan sekitarnya**), Open Graph, Twitter Card, JSON-LD (`HomeAndConstructionBusiness` + `FAQPage`), serta `robots.txt` dan `sitemap.xml`.
+  - **R-37 Owner Overrides:** Gaya tombol **glassmorphism** (R-10) merah Rizky & putih kaca murni tanpa warna hitam/charcoal + hover simpel dan **outer glow tipis** (R-13) diterapkan ke seluruh tombol atas permintaan pemilik; seluruh state lolos kontras WCAG AA >= 4.5:1.
+  - Navbar selalu berlatar putih sejak posisi scroll paling atas, tanpa tombol WhatsApp, dengan menu rata kiri (`Simulasi Harga`, `Layanan`, `Portofolio`, `Tentang Kami`, `Proses`, `FAQ`).
+  - Seluruh headline section dioptimalkan maksimal 2 baris di desktop, tablet, dan mobile (360px+).
+  - Hero mobile diturunkan tepat di bawah header (`padding-top: var(--nav-h)`) dengan jarak rapat ke headline (`20px-24px`).
+  - Footer bawah menampilkan `© 2026 Rizky Abadi - General Contractor & Trading. Seluruh foto adalah dokumentasi proyek kami` di kiri dan `Built by ROSND` di kanan.
+  - Smooth scrolling lintas-OS yang aman terhadap drag scrollbar OS serta animasi entrance scroll berurutan.
+  - SEO lengkap area **Surabaya, Sidoarjo, Gresik, Malang, Lamongan, dan sekitarnya** (meta tags, OG, Twitter Card, JSON-LD `HomeAndConstructionBusiness` + `FAQPage`, `robots.txt`, `sitemap.xml`).
 - **Log Pembaruan Resmi:**
   - **Revisi #1 (Selesai):** Perapihan 19 aset gambar ke folder per section, backend Google Sheets + GAS, fitur Simulasi Estimasi Harga awal, dan penyempurnaan aksesibilitas.
-  - **Revisi #2 (Selesai):** Ikon SVG eyebrow per section, perbaikan bug hover `.nav__cta`, update nomor WA ke `0877-7636-3120`, `Back to top` sejajar `Konsultasi GRATIS`, smooth scroll lintas-OS, paket SEO Jawa Timur (`JSON-LD`, `robots.txt`, `sitemap.xml`), milestone & ilustrasi estimator, dan entrance animation berurutan.
-  - **Revisi #3 (Selesai, Mode Express):** Ubah animasi tombol menjadi *fill the color* + *outer glow* tipis, ringkas Langkah 1 & 2 estimator menjadi 2 dropdown dengan preview ilustrasi flat vector live, dan perbaiki glitch saat menyeret scrollbar keluar track.
+  - **Revisi #2 (Selesai):** Ikon SVG eyebrow per section, update WA, `Back to top` sejajar `Konsultasi GRATIS`, smooth scroll lintas-OS, paket SEO Jawa Timur, dan entrance animation berurutan.
+  - **Revisi #3 (Selesai):** Perbaikan glitch saat menyeret scrollbar keluar track (guard `lastProgrammaticY` + hapus `will-change` permanen).
+  - **Revisi #4 (Selesai):** Kembalikan tombol ke glassmorphism merah/putih + outer glow tipis (tanpa hitam), pindah `#estimasi` ke bawah Hero dalam keadaan tertutup (`MAU CEK HARGA?`) dengan dropdown kartu visual Langkah 1-2 + badge angka bulat `1-4` (termasuk Ringkasan Estimasi), navbar selalu putih rata kiri tanpa tombol WA, headline maksimal 2 baris, footer + `Built by ROSND`, perbaikan jarak & posisi hero mobile, dan format nomor WA `08777-6363-120`.

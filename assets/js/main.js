@@ -152,7 +152,7 @@
     document.addEventListener("mouseleave", cancelSmoothAnimations, { passive: true });
   }
 
-  // Smooth anchor navigation
+  // Smooth anchor navigation (auto-opens #estimasi if targeted)
   document.addEventListener("click", function (e) {
     var anchor = e.target.closest('a[href^="#"]');
     if (!anchor) return;
@@ -162,6 +162,9 @@
     if (!target) return;
 
     e.preventDefault();
+    if (href === "#estimasi" && typeof window.openRizkyEstimator === "function") {
+      window.openRizkyEstimator();
+    }
     var navHeight = nav ? nav.offsetHeight : 76;
     var rect = target.getBoundingClientRect();
     var top = href === "#beranda" ? 0 : (window.scrollY + rect.top - navHeight - 6);

@@ -9,6 +9,11 @@
   var root = document.getElementById("estimasi");
   if (!root) return;
 
+  // Main collapsible estimator panel
+  var mainToggle = document.getElementById("estMainToggle");
+  var mainToggleLabel = document.getElementById("estMainToggleLabel");
+  var mainPanel = document.getElementById("estPanel");
+
   // Referensi elemen UI
   var stateLoading = document.getElementById("estLoading");
   var stateError = document.getElementById("estError");
@@ -30,11 +35,20 @@
     4: document.getElementById("estMilestone4")
   };
 
-  // Dropdown selectors + Live category illustration
-  var categorySelect = document.getElementById("estCategory");
-  var itemSelect = document.getElementById("estItem");
-  var categoryArt = document.getElementById("estCategoryArt");
-  var categoryBadge = document.getElementById("estCategoryBadge");
+  // Collapsible Step 1 & Step 2 dropdown triggers + visual grids
+  var catTrigger = document.getElementById("estCatTrigger");
+  var catTriggerArt = document.getElementById("estCatTriggerArt");
+  var catTriggerTitle = document.getElementById("estCatTriggerTitle");
+  var catTriggerSub = document.getElementById("estCatTriggerSub");
+  var catPanel = document.getElementById("estCatPanel");
+  var categoryGrid = document.getElementById("estCategoryGrid");
+
+  var modelTrigger = document.getElementById("estModelTrigger");
+  var modelTriggerTitle = document.getElementById("estModelTriggerTitle");
+  var modelTriggerSub = document.getElementById("estModelTriggerSub");
+  var modelPanel = document.getElementById("estModelPanel");
+  var modelGrid = document.getElementById("estModelGrid");
+
   var selectedSummaryBar = document.getElementById("estSelectedInfo");
   var itemSpec = document.getElementById("estItemSpec");
   var itemRate = document.getElementById("estItemRate");
@@ -60,7 +74,7 @@
   var addItemBtn = document.getElementById("estAddItemBtn");
   var resetBtn = document.getElementById("estResetBtn");
 
-  // Ringkasan kanan
+  // Ringkasan kanan (Langkah 4)
   var summaryTitle = document.getElementById("estSummaryTitle");
   var summaryEmpty = document.getElementById("estSummaryEmpty");
   var summaryLive = document.getElementById("estSummaryLive");
@@ -88,12 +102,60 @@
   var cart = [];
   var cartSeq = 1;
   var activeFetch = false;
+  var hasLoadedOnce = false;
+
+  /* ---------- Collapsible Helpers ---------- */
+  function setDropdownOpen(trigger, panel, open) {
+    if (!trigger || !panel) return;
+    trigger.setAttribute("aria-expanded", open ? "true" : "false");
+    panel.hidden = !open;
+  }
+
+  function setMainEstimatorOpen(open) {
+    if (!mainToggle || !mainPanel) return;
+    mainToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    mainPanel.hidden = !open;
+    if (mainToggleLabel) {
+      mainToggleLabel.textContent = open ? "Tutup Simulasi Biaya" : "Buka Simulasi Biaya";
+    }
+    if (open && !hasLoadedOnce) {
+      hasLoadedOnce = true;
+      loadPriceData(false);
+    }
+  }
+
+  // Expose opener so clicking Hero CTA or Nav "Simulasi Harga" opens automatically
+  window.openRizkyEstimator = function () {
+    setMainEstimatorOpen(true);
+  };
+
+  if (mainToggle) {
+    mainToggle.addEventListener("click", function () {
+      var currentlyOpen = mainToggle.getAttribute("aria-expanded") === "true";
+      setMainEstimatorOpen(!currentlyOpen);
+    });
+  }
+
+  if (catTrigger && catPanel) {
+    catTrigger.addEventListener("click", function () {
+      var isOpen = catTrigger.getAttribute("aria-expanded") === "true";
+      setDropdownOpen(catTrigger, catPanel, !isOpen);
+      if (!isOpen) setDropdownOpen(modelTrigger, modelPanel, false);
+    });
+  }
+
+  if (modelTrigger && modelPanel) {
+    modelTrigger.addEventListener("click", function () {
+      var isOpen = modelTrigger.getAttribute("aria-expanded") === "true";
+      setDropdownOpen(modelTrigger, modelPanel, !isOpen);
+      if (!isOpen) setDropdownOpen(catTrigger, catPanel, false);
+    });
+  }
 
   /* ---------- Flat Vector Architectural Illustrations (Category) ---------- */
   function getCategoryIllustrationSvg(categoryName) {
     var name = String(categoryName || "").toLowerCase();
 
-    // Pagar & Pintu (sliding gate with slats & track)
     if (name.indexOf("pagar") !== -1) {
       return '<svg viewBox="0 0 120 76" fill="none" aria-hidden="true">' +
         '<rect x="6" y="64" width="108" height="4" rx="1" fill="#DDD9D3"/>' +
@@ -111,7 +173,6 @@
       '</svg>';
     }
 
-    // Kanopi (slanted galvalum roof + hollow steel columns)
     if (name.indexOf("kanopi") !== -1) {
       return '<svg viewBox="0 0 120 76" fill="none" aria-hidden="true">' +
         '<rect x="8" y="64" width="104" height="4" rx="1" fill="#DDD9D3"/>' +
@@ -127,7 +188,6 @@
       '</svg>';
     }
 
-    // Pintu Harmonika (folding gate lattice + pleated leaves)
     if (name.indexOf("harmonika") !== -1 || name.indexOf("folding") !== -1) {
       return '<svg viewBox="0 0 120 76" fill="none" aria-hidden="true">' +
         '<rect x="12" y="10" width="96" height="58" fill="#F7F5F2" stroke="#181818" stroke-width="2.5"/>' +
@@ -143,7 +203,6 @@
       '</svg>';
     }
 
-    // Railing & Teralis (staircase handrail + balusters)
     if (name.indexOf("railing") !== -1 || name.indexOf("teralis") !== -1) {
       return '<svg viewBox="0 0 120 76" fill="none" aria-hidden="true">' +
         '<path d="M12 64 H32 V54 H50 V44 H68 V34 H86 V24 H108" stroke="#181818" stroke-width="2.5" fill="none"/>' +
@@ -158,7 +217,6 @@
       '</svg>';
     }
 
-    // Fallback flat vector (metalworks / steel frame)
     return '<svg viewBox="0 0 120 76" fill="none" aria-hidden="true">' +
       '<rect x="16" y="14" width="88" height="48" fill="#F7F5F2" stroke="#181818" stroke-width="2.5"/>' +
       '<line x1="16" y1="14" x2="104" y2="62" stroke="#D62A1E" stroke-width="2"/>' +
@@ -536,7 +594,7 @@
       });
   }
 
-  /* ---------- Render Dropdown Categories & Models + Live Illustration ---------- */
+  /* ---------- Render Visual Categories & Models inside Collapsible Dropdowns ---------- */
   function getUniqueCategories() {
     var counts = {};
     var list = [];
@@ -559,29 +617,46 @@
     return null;
   }
 
-  function updateCategoryIllustration(catName, modelCount) {
-    if (categoryArt) {
-      categoryArt.innerHTML = getCategoryIllustrationSvg(catName);
-    }
-    if (categoryBadge) {
-      categoryBadge.textContent = catName + " (" + modelCount + " model)";
-    }
-  }
-
   function renderCategories() {
     var cats = getUniqueCategories();
     if (!selectedCategory || !cats.some(function (c) { return c.name === selectedCategory; })) {
       selectedCategory = cats.length > 0 ? cats[0].name : "";
     }
 
-    categorySelect.innerHTML = "";
+    var activeCatObj = null;
+    categoryGrid.innerHTML = "";
     cats.forEach(function (cat) {
-      var opt = document.createElement("option");
-      opt.value = cat.name;
-      opt.textContent = cat.name + " (" + cat.count + " model)";
-      categorySelect.appendChild(opt);
+      if (cat.name === selectedCategory) activeCatObj = cat;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "est-cat-card" + (cat.name === selectedCategory ? " is-selected" : "");
+      btn.setAttribute("data-category", cat.name);
+      btn.setAttribute("aria-pressed", cat.name === selectedCategory ? "true" : "false");
+
+      var art = document.createElement("span");
+      art.className = "est-cat-card__art";
+      art.innerHTML = getCategoryIllustrationSvg(cat.name);
+
+      var title = document.createElement("span");
+      title.className = "est-cat-card__name";
+      title.textContent = cat.name;
+
+      var count = document.createElement("span");
+      count.className = "est-cat-card__count";
+      count.textContent = cat.count + " pilihan model";
+
+      btn.appendChild(art);
+      btn.appendChild(title);
+      btn.appendChild(count);
+      categoryGrid.appendChild(btn);
     });
-    categorySelect.value = selectedCategory;
+
+    if (activeCatObj) {
+      if (catTriggerArt) catTriggerArt.innerHTML = getCategoryIllustrationSvg(activeCatObj.name);
+      if (catTriggerTitle) catTriggerTitle.textContent = activeCatObj.name;
+      if (catTriggerSub) catTriggerSub.textContent = activeCatObj.count + " pilihan model tersedia";
+    }
 
     renderModels();
   }
@@ -593,16 +668,41 @@
       selectedItemKode = filtered.length > 0 ? filtered[0].kode : "";
     }
 
-    updateCategoryIllustration(selectedCategory, filtered.length);
-
-    itemSelect.innerHTML = "";
+    modelGrid.innerHTML = "";
     filtered.forEach(function (it) {
-      var opt = document.createElement("option");
-      opt.value = it.kode;
-      opt.textContent = it.nama + " (" + formatRange(it.hargaMin, it.hargaMax) + " / " + unitDisplay(it.satuan) + ")";
-      itemSelect.appendChild(opt);
+      var isSelected = it.kode === selectedItemKode;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "est-model-card" + (isSelected ? " is-selected" : "");
+      btn.setAttribute("data-kode", it.kode);
+      btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+      var top = document.createElement("span");
+      top.className = "est-model-card__top";
+
+      var nameEl = document.createElement("span");
+      nameEl.className = "est-model-card__name";
+      nameEl.textContent = it.nama;
+
+      var rateEl = document.createElement("span");
+      rateEl.className = "est-model-card__rate";
+      rateEl.textContent = formatRange(it.hargaMin, it.hargaMax) + " / " + unitDisplay(it.satuan);
+
+      top.appendChild(nameEl);
+      top.appendChild(rateEl);
+
+      var specEl = document.createElement("span");
+      specEl.className = "est-model-card__spec";
+      var specText = it.spesifikasi || "Pengerjaan custom sesuai kondisi lapangan.";
+      if (it.minOrder > 1) {
+        specText += " (Minimal hitung " + formatNumberId(it.minOrder) + " " + unitDisplay(it.satuan) + ")";
+      }
+      specEl.textContent = specText;
+
+      btn.appendChild(top);
+      btn.appendChild(specEl);
+      modelGrid.appendChild(btn);
     });
-    itemSelect.value = selectedItemKode;
 
     updateItemDetails();
     populateAddons();
@@ -616,23 +716,25 @@
       return;
     }
 
-    if (selectedSummaryBar) selectedSummaryBar.hidden = false;
-    itemSpec.textContent = item.nama + ": " + (item.spesifikasi || "Pengerjaan custom sesuai lokasi.");
     var rateLine = formatRange(item.hargaMin, item.hargaMax) + " / " + unitDisplay(item.satuan);
     if (item.minOrder > 1) {
       rateLine += " (min. " + formatNumberId(item.minOrder) + " " + unitDisplay(item.satuan) + ")";
     }
+
+    if (modelTriggerTitle) modelTriggerTitle.textContent = item.nama;
+    if (modelTriggerSub) modelTriggerSub.textContent = rateLine;
+
+    if (selectedSummaryBar) selectedSummaryBar.hidden = false;
+    itemSpec.textContent = item.spesifikasi || "Pengerjaan custom sesuai lokasi.";
     itemRate.textContent = rateLine;
 
     var catLower = String(item.kategori || "").toLowerCase();
     var isVertical = catLower.indexOf("pagar") !== -1 || catLower.indexOf("pintu") !== -1 || catLower.indexOf("harmonika") !== -1;
 
-    // Update dimension visual guide
     var guide = getDimensionDiagram(item.satuan, isVertical);
     if (dimGuideDiagram) dimGuideDiagram.innerHTML = guide.svg;
     if (dimGuideCaption) dimGuideCaption.textContent = guide.caption;
 
-    // Render beginner-friendly quick example presets
     if (dimPresetsWrap) {
       dimPresetsWrap.innerHTML = "";
       var presets = getDimensionPresets(item);
@@ -818,7 +920,7 @@
         sumMin += entry.totalMin;
         sumMax += entry.totalMax;
       });
-      summaryTitle.textContent = "Total estimasi (" + cart.length + " item)";
+      summaryTitle.textContent = "Ringkasan estimasi (" + cart.length + " item)";
     } else if (liveCalc && liveCalc.valid) {
       sumMin = liveCalc.totalMin;
       sumMax = liveCalc.totalMax;
@@ -996,20 +1098,24 @@
   }
 
   /* ---------- Event Delegation & Binding ---------- */
-  categorySelect.addEventListener("change", function () {
-    selectedCategory = categorySelect.value || "";
+  categoryGrid.addEventListener("click", function (e) {
+    var card = e.target.closest(".est-cat-card");
+    if (!card) return;
+    selectedCategory = card.getAttribute("data-category") || "";
+    setFormError("");
+    showFeedback("", false);
+    renderCategories();
+    setDropdownOpen(catTrigger, catPanel, false);
+  });
+
+  modelGrid.addEventListener("click", function (e) {
+    var card = e.target.closest(".est-model-card");
+    if (!card) return;
+    selectedItemKode = card.getAttribute("data-kode") || "";
     setFormError("");
     showFeedback("", false);
     renderModels();
-  });
-
-  itemSelect.addEventListener("change", function () {
-    selectedItemKode = itemSelect.value || "";
-    setFormError("");
-    showFeedback("", false);
-    updateItemDetails();
-    populateAddons();
-    updateLiveSummary();
+    setDropdownOpen(modelTrigger, modelPanel, false);
   });
 
   if (dimPresetsWrap) {
@@ -1094,15 +1200,20 @@
 
   if (refreshBtn) {
     refreshBtn.addEventListener("click", function () {
+      hasLoadedOnce = true;
       loadPriceData(true);
     });
   }
 
   if (retryBtn) {
     retryBtn.addEventListener("click", function () {
+      hasLoadedOnce = true;
       loadPriceData(true);
     });
   }
 
-  loadPriceData(false);
+  // Kondisi awal tertutup; buka otomatis jika URL langsung mengarah ke #estimasi
+  if (window.location.hash === "#estimasi") {
+    setMainEstimatorOpen(true);
+  }
 })();
