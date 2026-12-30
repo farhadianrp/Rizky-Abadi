@@ -71,17 +71,19 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - **`OpsiTambahan`**: `Kode (A)`, `Nama Opsi (B)`, `Tipe Hitung (C: per_satuan/tetap)`, `Biaya Min (D)`, `Biaya Max (E)`, `Berlaku Untuk Kategori (F)`, `Aktif (G: YA/TIDAK)`, `Catatan (H)`.
   - **`Pengaturan`**: `Kunci (A)`, `Nilai (B)`, `Keterangan (C)` (`WHATSAPP`, `CATATAN_ESTIMASI`, `VERSI_HARGA`).
 - **Logika Bisnis & Formula Hitung Estimasi Aktif:**
-  - `m2`: `Panjang (m) x Lebar/Tinggi (m)` (label otomatis menyesuaikan kategori).
-  - `m1`: `Panjang total jalur (m)`.
-  - `unit`: `Jumlah (unit)`.
-  - Jika `volume terukur < Minimal Order`, volume hitung memakai `Minimal Order` dengan pemberitahuan transparan di UI.
-  - Opsi tambahan bertipe `tetap` ditambahkan langsung; bertipe `per_satuan` dikalikan volume hitung.
-  - Mendukung multi-item keranjang estimasi dan pembuatan pesan WhatsApp otomatis lengkap dengan rincian & kisaran total.
-  - Client-side caching di memori + `localStorage` (`TTL 5 menit`) dengan tombol `Muat ulang harga`.
-  - Tanpa harga dummy di frontend: menampilkan state `Loading`, `Error / Belum Terhubung`, dan `Empty` yang jelas.
-- **Standar UI & Aksesibilitas Aktif:**
-  - Identitas visual dipertahankan & dipoles lebih timeless (`#D62A1E`, `#A80F08`, `#181818`, `#F7F5F2`, `Plus Jakarta Sans`, radius tegas `4/6/8px`, `tabular-nums` pada angka estimasi).
+  - Alur ramah pemula berbasis **milestone stepper 4 tahap** (`Jenis Pekerjaan` -> `Model & Bahan` -> `Isi Ukuran` -> `Kirim WhatsApp`) yang otomatis memperbarui status aktif/selesai.
+  - Pilihan kategori berupa kartu visual dengan **ilustrasi flat vector SVG custom** (`Pagar & Pintu`, `Kanopi`, `Pintu Harmonika`, `Railing & Teralis`, serta fallback metalworks).
+  - Pilihan model berupa kartu interaktif yang langsung menampilkan nama model, spesifikasi singkat, tarif satuan, dan minimal order.
+  - Dilengkapi **sketsa flat vector panduan arah ukur** dan tombol contoh ukuran cepat untuk pemula.
+  - Rumus: `m2` (`Panjang x Lebar/Tinggi`), `m1` (`Panjang total jalur`), `unit` (`Jumlah`), dengan minimal order otomatis, opsi tambahan (`tetap` / `per_satuan`), multi-item keranjang estimasi, serta pembuat pesan WhatsApp otomatis ke `0877-7636-3120` (`6287776363120`, atau mengikuti sel `WHATSAPP` di tab `Pengaturan` Spreadsheet).
+  - Client-side caching di memori + `localStorage` (`TTL 5 menit`) dengan tombol `Muat ulang harga`; tanpa harga dummy di frontend (state `Loading`, `Error`, `Empty`).
+- **Standar UI, UX, Motion & SEO Aktif:**
+  - Identitas visual: `#D62A1E`, `#A80F08`, `#181818`, `#F7F5F2`, `Plus Jakarta Sans`, radius tegas `4/6/8px`, `tabular-nums`.
   - Dial: `ENERGY 2 / RHYTHM 3 / MOTION 2`.
-  - Glassmorphism dibatasi 1 elemen (`.nav.is-solid`); 0 karakter em dash; kontras teks lolos WCAG AA >= 4.5:1; `<main>`, skip-link, `:focus-visible`, `cursor: pointer`, penutupan menu mobile dengan `Escape`, `width`/`height` eksplisit pada seluruh `<img>`.
+  - **R-37 Owner Override:** Efek hover cincin halo konsentris halus (adaptasi warna brand merah/putih/charcoal) diterapkan ke seluruh tombol atas permintaan pemilik (mengesampingkan batas dosis R-13, nonaktif pada `prefers-reduced-motion`).
+  - Seluruh garis bar eyebrow dihapus dan diganti ikon SVG geometris relevan per section; bug hover `.nav__cta` diperbaiki; tombol melayang `Back to top` sejajar di kiri `Konsultasi GRATIS` dalam `.floating-actions`.
+  - Smooth scrolling lintas-OS (eased anchor scroll + inertia mouse wheel Windows, native trackpad macOS & sentuhan HP tetap alami) serta animasi entrance scroll berurutan (*staggered reveal*, GPU-only `transform`/`opacity`).
+  - SEO lengkap: meta title/description/keywords area Jawa Timur (**Surabaya, Sidoarjo, Gresik, Malang, Lamongan, dan sekitarnya**), Open Graph, Twitter Card, JSON-LD (`HomeAndConstructionBusiness` + `FAQPage`), serta `robots.txt` dan `sitemap.xml`.
 - **Log Pembaruan Resmi:**
-  - **Revisi #1 (Selesai):** Perapihan 19 aset gambar ke folder per section, penambahan backend Google Sheets + GAS (`backend/code.gs`, `backend/setup.gs`, `backend/PANDUAN-DEPLOY.md`), fitur Simulasi Estimasi Harga (`#estimasi`, `assets/js/config.js`, `assets/js/estimator.js`), serta penyempurnaan UI timeless & aksesibilitas.
+  - **Revisi #1 (Selesai):** Perapihan 19 aset gambar ke folder per section, backend Google Sheets + GAS, fitur Simulasi Estimasi Harga awal, dan penyempurnaan aksesibilitas.
+  - **Revisi #2 (Selesai):** Ganti garis eyebrow ke ikon SVG per section, perbaikan bug hover `.nav__cta` + efek hover halo cincin halus di seluruh tombol (override R-13), update nomor WA ke `0877-7636-3120`, `Back to top` sejajar `Konsultasi GRATIS`, smooth scroll lintas-OS, paket SEO area Surabaya/Sidoarjo/Gresik/Malang/Lamongan (`JSON-LD`, `robots.txt`, `sitemap.xml`), rombak UI estimator ramah pemula (milestone stepper + flat vector ilustrasi kategori & panduan ukur), dan entrance animation berurutan.

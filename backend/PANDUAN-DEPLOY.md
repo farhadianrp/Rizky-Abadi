@@ -50,7 +50,7 @@ Data yang otomatis dibuat oleh `setupDatabase()` masih ditandai `[CONTOH AWAL - 
    ```js
    window.RIZKY_CONFIG = {
      GAS_API_URL: "https://script.google.com/macros/s/XXXX/exec",
-     WHATSAPP_NUMBER: "628123542753",
+     WHATSAPP_NUMBER: "6287776363120",
      CACHE_TTL_MS: 5 * 60 * 1000
    };
    ```

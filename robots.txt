@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Ganti https://DOMAIN-ANDA.com dengan domain Rumahweb Anda setelah aktif
+Sitemap: https://rizkyabadi.vercel.app/sitemap.xml

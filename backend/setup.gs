@@ -160,7 +160,7 @@ function setupDatabase() {
   var settingMeta = ensureSheetWithHeaders_(ss, SHEET_NAMES.PENGATURAN, HEADERS_PENGATURAN);
   if (settingMeta.isEmptyData) {
     var sampleSetting = [
-      ['WHATSAPP', '628123542753', 'Nomor WhatsApp tujuan (format internasional tanpa + atau spasi)'],
+      ['WHATSAPP', '6287776363120', 'Nomor WhatsApp tujuan (format internasional tanpa + atau spasi)'],
       ['CATATAN_ESTIMASI', 'Angka di atas adalah estimasi awal berdasarkan ukuran kasar Anda. Harga pasti ditetapkan setelah survei, pengukuran presisi, dan pemilihan ketebalan material.', 'Teks disclaimer di bawah hasil kalkulator'],
       ['VERSI_HARGA', nowStr, 'Tanggal pembaruan daftar harga (ubah manual jika harga diperbarui)']
     ];
