@@ -30,9 +30,11 @@
     4: document.getElementById("estMilestone4")
   };
 
-  // Visual selectors
-  var categoryGrid = document.getElementById("estCategoryGrid");
-  var modelGrid = document.getElementById("estModelGrid");
+  // Dropdown selectors + Live category illustration
+  var categorySelect = document.getElementById("estCategory");
+  var itemSelect = document.getElementById("estItem");
+  var categoryArt = document.getElementById("estCategoryArt");
+  var categoryBadge = document.getElementById("estCategoryBadge");
   var selectedSummaryBar = document.getElementById("estSelectedInfo");
   var itemSpec = document.getElementById("estItemSpec");
   var itemRate = document.getElementById("estItemRate");
@@ -534,7 +536,7 @@
       });
   }
 
-  /* ---------- Render Visual Categories & Models ---------- */
+  /* ---------- Render Dropdown Categories & Models + Live Illustration ---------- */
   function getUniqueCategories() {
     var counts = {};
     var list = [];
@@ -557,37 +559,29 @@
     return null;
   }
 
+  function updateCategoryIllustration(catName, modelCount) {
+    if (categoryArt) {
+      categoryArt.innerHTML = getCategoryIllustrationSvg(catName);
+    }
+    if (categoryBadge) {
+      categoryBadge.textContent = catName + " (" + modelCount + " model)";
+    }
+  }
+
   function renderCategories() {
     var cats = getUniqueCategories();
     if (!selectedCategory || !cats.some(function (c) { return c.name === selectedCategory; })) {
       selectedCategory = cats.length > 0 ? cats[0].name : "";
     }
 
-    categoryGrid.innerHTML = "";
+    categorySelect.innerHTML = "";
     cats.forEach(function (cat) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "est-cat-card" + (cat.name === selectedCategory ? " is-selected" : "");
-      btn.setAttribute("data-category", cat.name);
-      btn.setAttribute("aria-pressed", cat.name === selectedCategory ? "true" : "false");
-
-      var art = document.createElement("span");
-      art.className = "est-cat-card__art";
-      art.innerHTML = getCategoryIllustrationSvg(cat.name);
-
-      var title = document.createElement("span");
-      title.className = "est-cat-card__name";
-      title.textContent = cat.name;
-
-      var count = document.createElement("span");
-      count.className = "est-cat-card__count";
-      count.textContent = cat.count + " pilihan model";
-
-      btn.appendChild(art);
-      btn.appendChild(title);
-      btn.appendChild(count);
-      categoryGrid.appendChild(btn);
+      var opt = document.createElement("option");
+      opt.value = cat.name;
+      opt.textContent = cat.name + " (" + cat.count + " model)";
+      categorySelect.appendChild(opt);
     });
+    categorySelect.value = selectedCategory;
 
     renderModels();
   }
@@ -599,41 +593,16 @@
       selectedItemKode = filtered.length > 0 ? filtered[0].kode : "";
     }
 
-    modelGrid.innerHTML = "";
+    updateCategoryIllustration(selectedCategory, filtered.length);
+
+    itemSelect.innerHTML = "";
     filtered.forEach(function (it) {
-      var isSelected = it.kode === selectedItemKode;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "est-model-card" + (isSelected ? " is-selected" : "");
-      btn.setAttribute("data-kode", it.kode);
-      btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
-
-      var top = document.createElement("span");
-      top.className = "est-model-card__top";
-
-      var nameEl = document.createElement("span");
-      nameEl.className = "est-model-card__name";
-      nameEl.textContent = it.nama;
-
-      var rateEl = document.createElement("span");
-      rateEl.className = "est-model-card__rate";
-      rateEl.textContent = formatRange(it.hargaMin, it.hargaMax) + " / " + unitDisplay(it.satuan);
-
-      top.appendChild(nameEl);
-      top.appendChild(rateEl);
-
-      var specEl = document.createElement("span");
-      specEl.className = "est-model-card__spec";
-      var specText = it.spesifikasi || "Pengerjaan custom sesuai kondisi lapangan.";
-      if (it.minOrder > 1) {
-        specText += " (Minimal hitung " + formatNumberId(it.minOrder) + " " + unitDisplay(it.satuan) + ")";
-      }
-      specEl.textContent = specText;
-
-      btn.appendChild(top);
-      btn.appendChild(specEl);
-      modelGrid.appendChild(btn);
+      var opt = document.createElement("option");
+      opt.value = it.kode;
+      opt.textContent = it.nama + " (" + formatRange(it.hargaMin, it.hargaMax) + " / " + unitDisplay(it.satuan) + ")";
+      itemSelect.appendChild(opt);
     });
+    itemSelect.value = selectedItemKode;
 
     updateItemDetails();
     populateAddons();
@@ -1027,22 +996,20 @@
   }
 
   /* ---------- Event Delegation & Binding ---------- */
-  categoryGrid.addEventListener("click", function (e) {
-    var card = e.target.closest(".est-cat-card");
-    if (!card) return;
-    selectedCategory = card.getAttribute("data-category") || "";
-    setFormError("");
-    showFeedback("", false);
-    renderCategories();
-  });
-
-  modelGrid.addEventListener("click", function (e) {
-    var card = e.target.closest(".est-model-card");
-    if (!card) return;
-    selectedItemKode = card.getAttribute("data-kode") || "";
+  categorySelect.addEventListener("change", function () {
+    selectedCategory = categorySelect.value || "";
     setFormError("");
     showFeedback("", false);
     renderModels();
+  });
+
+  itemSelect.addEventListener("change", function () {
+    selectedItemKode = itemSelect.value || "";
+    setFormError("");
+    showFeedback("", false);
+    updateItemDetails();
+    populateAddons();
+    updateLiveSummary();
   });
 
   if (dimPresetsWrap) {

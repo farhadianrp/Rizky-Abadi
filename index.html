@@ -430,20 +430,29 @@
 
           <div class="est-workbench">
             <form class="est-form" id="estForm" novalidate>
-              <!-- Langkah 1: Kategori Visual dengan Flat Vector -->
+              <!-- Langkah 1 & 2: Dropdown Ringkas + Ilustrasi Flat Vector Live -->
               <div class="est-step">
-                <p class="est-step__label">Langkah 1 dari 3</p>
-                <h3 class="est-step__title">Apa yang ingin Anda buat?</h3>
-                <p class="est-step__hint">Ketuk salah satu kategori pekerjaan di bawah ini.</p>
-                <div class="est-cat-grid" id="estCategoryGrid" role="group" aria-label="Pilih kategori pekerjaan"></div>
-              </div>
+                <p class="est-step__label">Langkah 1 &amp; 2 dari 3</p>
+                <h3 class="est-step__title">Pilih jenis pekerjaan &amp; model</h3>
+                <p class="est-step__hint">Pilih kategori dan model dari dropdown; ilustrasi serta tarif satuan langsung menyesuaikan.</p>
 
-              <!-- Langkah 2: Model & Bahan -->
-              <div class="est-step">
-                <p class="est-step__label">Langkah 2 dari 3</p>
-                <h3 class="est-step__title">Pilih model &amp; bahan yang sesuai</h3>
-                <p class="est-step__hint">Tarif per satuan dan spesifikasi singkat langsung terlihat di setiap pilihan.</p>
-                <div class="est-model-grid" id="estModelGrid" role="group" aria-label="Pilih model dan bahan"></div>
+                <div class="est-picker-box">
+                  <div class="est-picker-box__visual">
+                    <div class="est-picker-box__art" id="estCategoryArt" aria-hidden="true"></div>
+                    <p class="est-picker-box__badge" id="estCategoryBadge"></p>
+                  </div>
+
+                  <div class="est-picker-box__fields">
+                    <div class="est-field">
+                      <label for="estCategory">1. Kategori pekerjaan</label>
+                      <select id="estCategory" name="category"></select>
+                    </div>
+                    <div class="est-field">
+                      <label for="estItem">2. Model &amp; bahan</label>
+                      <select id="estItem" name="item"></select>
+                    </div>
+                  </div>
+                </div>
 
                 <div class="est-item-info" id="estSelectedInfo" aria-live="polite" hidden>
                   <p class="est-item-info__spec" id="estItemSpec"></p>

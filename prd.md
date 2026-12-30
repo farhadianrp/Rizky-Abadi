@@ -72,18 +72,18 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - **`Pengaturan`**: `Kunci (A)`, `Nilai (B)`, `Keterangan (C)` (`WHATSAPP`, `CATATAN_ESTIMASI`, `VERSI_HARGA`).
 - **Logika Bisnis & Formula Hitung Estimasi Aktif:**
   - Alur ramah pemula berbasis **milestone stepper 4 tahap** (`Jenis Pekerjaan` -> `Model & Bahan` -> `Isi Ukuran` -> `Kirim WhatsApp`) yang otomatis memperbarui status aktif/selesai.
-  - Pilihan kategori berupa kartu visual dengan **ilustrasi flat vector SVG custom** (`Pagar & Pintu`, `Kanopi`, `Pintu Harmonika`, `Railing & Teralis`, serta fallback metalworks).
-  - Pilihan model berupa kartu interaktif yang langsung menampilkan nama model, spesifikasi singkat, tarif satuan, dan minimal order.
+  - Langkah 1 & 2 berupa **panel ringkas dengan 2 dropdown** (`Kategori pekerjaan` & `Model & bahan` lengkap dengan kisaran tarif pada opsi dropdown) berdampingan dengan **preview ilustrasi flat vector SVG custom** (`Pagar & Pintu`, `Kanopi`, `Pintu Harmonika`, `Railing & Teralis`, serta fallback metalworks) yang berubah otomatis sesuai kategori terpilih.
   - Dilengkapi **sketsa flat vector panduan arah ukur** dan tombol contoh ukuran cepat untuk pemula.
   - Rumus: `m2` (`Panjang x Lebar/Tinggi`), `m1` (`Panjang total jalur`), `unit` (`Jumlah`), dengan minimal order otomatis, opsi tambahan (`tetap` / `per_satuan`), multi-item keranjang estimasi, serta pembuat pesan WhatsApp otomatis ke `0877-7636-3120` (`6287776363120`, atau mengikuti sel `WHATSAPP` di tab `Pengaturan` Spreadsheet).
   - Client-side caching di memori + `localStorage` (`TTL 5 menit`) dengan tombol `Muat ulang harga`; tanpa harga dummy di frontend (state `Loading`, `Error`, `Empty`).
 - **Standar UI, UX, Motion & SEO Aktif:**
   - Identitas visual: `#D62A1E`, `#A80F08`, `#181818`, `#F7F5F2`, `Plus Jakarta Sans`, radius tegas `4/6/8px`, `tabular-nums`.
   - Dial: `ENERGY 2 / RHYTHM 3 / MOTION 2`.
-  - **R-37 Owner Override:** Efek hover cincin halo konsentris halus (adaptasi warna brand merah/putih/charcoal) diterapkan ke seluruh tombol atas permintaan pemilik (mengesampingkan batas dosis R-13, nonaktif pada `prefers-reduced-motion`).
+  - **R-37 Owner Override:** Gaya tombol *fill the color* (sapuan `background-size` halus dari kiri ke kanan) + *outer glow* tipis diterapkan ke seluruh tombol atas permintaan pemilik (nonaktif pada `prefers-reduced-motion`).
   - Seluruh garis bar eyebrow dihapus dan diganti ikon SVG geometris relevan per section; bug hover `.nav__cta` diperbaiki; tombol melayang `Back to top` sejajar di kiri `Konsultasi GRATIS` dalam `.floating-actions`.
-  - Smooth scrolling lintas-OS (eased anchor scroll + inertia mouse wheel Windows, native trackpad macOS & sentuhan HP tetap alami) serta animasi entrance scroll berurutan (*staggered reveal*, GPU-only `transform`/`opacity`).
+  - Smooth scrolling lintas-OS yang aman terhadap drag scrollbar OS (deteksi selisih `lastProgrammaticY` pada event `scroll`, pemutusan otomatis pada `pointerdown`/`mouseup`/`blur`/`mouseleave`, tanpa `will-change` permanen pada `.reveal`) serta animasi entrance scroll berurutan.
   - SEO lengkap: meta title/description/keywords area Jawa Timur (**Surabaya, Sidoarjo, Gresik, Malang, Lamongan, dan sekitarnya**), Open Graph, Twitter Card, JSON-LD (`HomeAndConstructionBusiness` + `FAQPage`), serta `robots.txt` dan `sitemap.xml`.
 - **Log Pembaruan Resmi:**
   - **Revisi #1 (Selesai):** Perapihan 19 aset gambar ke folder per section, backend Google Sheets + GAS, fitur Simulasi Estimasi Harga awal, dan penyempurnaan aksesibilitas.
-  - **Revisi #2 (Selesai):** Ganti garis eyebrow ke ikon SVG per section, perbaikan bug hover `.nav__cta` + efek hover halo cincin halus di seluruh tombol (override R-13), update nomor WA ke `0877-7636-3120`, `Back to top` sejajar `Konsultasi GRATIS`, smooth scroll lintas-OS, paket SEO area Surabaya/Sidoarjo/Gresik/Malang/Lamongan (`JSON-LD`, `robots.txt`, `sitemap.xml`), rombak UI estimator ramah pemula (milestone stepper + flat vector ilustrasi kategori & panduan ukur), dan entrance animation berurutan.
+  - **Revisi #2 (Selesai):** Ikon SVG eyebrow per section, perbaikan bug hover `.nav__cta`, update nomor WA ke `0877-7636-3120`, `Back to top` sejajar `Konsultasi GRATIS`, smooth scroll lintas-OS, paket SEO Jawa Timur (`JSON-LD`, `robots.txt`, `sitemap.xml`), milestone & ilustrasi estimator, dan entrance animation berurutan.
+  - **Revisi #3 (Selesai, Mode Express):** Ubah animasi tombol menjadi *fill the color* + *outer glow* tipis, ringkas Langkah 1 & 2 estimator menjadi 2 dropdown dengan preview ilustrasi flat vector live, dan perbaiki glitch saat menyeret scrollbar keluar track.

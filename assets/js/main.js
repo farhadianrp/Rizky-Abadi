@@ -4,26 +4,45 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
-  /* ---------- Cross-OS Smooth Scrolling Engine ----------
-     - Anchor links & Back-to-top: eased custom scroll with navbar offset.
-     - Mouse wheel (Windows/Linux discrete wheel): silky inertia interpolation.
-     - macOS trackpad & touch screens: native scroll preserved (no double-inertia).
-  ------------------------------------------------------- */
+  /* ---------- Cross-OS Smooth Scrolling Engine (Scrollbar-Drag Safe) ----------
+     - Anchor links & Back-to-top: eased smooth scroll with navbar offset.
+     - Mouse wheel (Windows/Linux discrete wheel): gentle inertia interpolation.
+     - Native OS scrollbar drag, macOS trackpad & touch screens: NEVER hijacked.
+       Any external scroll jump immediately cancels JS scroll animation so
+       holding/dragging the scrollbar (even outside the track) never glitches.
+  --------------------------------------------------------------------------- */
   var smoothScrollAnim = null;
+  var wheelRafId = null;
   var wheelTargetY = window.scrollY;
   var wheelRunning = false;
+  var lastProgrammaticY = -1;
+  var writingScroll = false;
 
   function clampScrollY(y) {
     var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     return Math.max(0, Math.min(maxScroll, y));
   }
 
+  function setScrollProgrammatic(y) {
+    var clamped = clampScrollY(y);
+    lastProgrammaticY = Math.round(clamped);
+    writingScroll = true;
+    window.scrollTo(0, clamped);
+    writingScroll = false;
+  }
+
   function cancelSmoothAnimations() {
-    if (smoothScrollAnim) {
+    if (smoothScrollAnim !== null) {
       cancelAnimationFrame(smoothScrollAnim);
       smoothScrollAnim = null;
     }
+    if (wheelRafId !== null) {
+      cancelAnimationFrame(wheelRafId);
+      wheelRafId = null;
+    }
     wheelRunning = false;
+    lastProgrammaticY = -1;
+    wheelTargetY = window.scrollY;
   }
 
   function smoothScrollTo(targetY, durationMs) {
@@ -38,18 +57,18 @@
     var diff = dest - startY;
     if (Math.abs(diff) < 2) return;
 
-    var duration = durationMs || Math.min(820, Math.max(420, Math.abs(diff) * 0.45));
+    var duration = durationMs || Math.min(780, Math.max(400, Math.abs(diff) * 0.42));
     var startTime = performance.now();
 
     function step(now) {
       var progress = Math.min(1, (now - startTime) / duration);
-      // easeOutCubic
       var eased = 1 - Math.pow(1 - progress, 3);
-      window.scrollTo(0, startY + diff * eased);
+      setScrollProgrammatic(startY + diff * eased);
       if (progress < 1) {
         smoothScrollAnim = requestAnimationFrame(step);
       } else {
         smoothScrollAnim = null;
+        lastProgrammaticY = -1;
         wheelTargetY = window.scrollY;
       }
     }
@@ -72,15 +91,18 @@
   }
 
   function runWheelInertia() {
+    if (!wheelRunning) return;
     var current = window.scrollY;
     var diff = wheelTargetY - current;
-    if (Math.abs(diff) < 0.6) {
-      window.scrollTo(0, wheelTargetY);
+    if (Math.abs(diff) < 0.75) {
+      setScrollProgrammatic(wheelTargetY);
       wheelRunning = false;
+      wheelRafId = null;
+      lastProgrammaticY = -1;
       return;
     }
-    window.scrollTo(0, current + diff * 0.14);
-    requestAnimationFrame(runWheelInertia);
+    setScrollProgrammatic(current + diff * 0.16);
+    wheelRafId = requestAnimationFrame(runWheelInertia);
   }
 
   if (!reduceMotion && !isCoarsePointer) {
@@ -89,16 +111,15 @@
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (isInsideScrollableBox(e.target)) return;
 
-      // Preserve native macOS trackpad high-frequency small deltas (deltaMode 0 & small pixel step)
+      // Preserve native macOS trackpad high-frequency smooth deltas
       var isLikelyTrackpad = e.deltaMode === 0 && Math.abs(e.deltaY) < 48 && !Number.isInteger(e.deltaY / 100);
       if (isLikelyTrackpad) {
-        wheelTargetY = window.scrollY;
-        wheelRunning = false;
+        cancelSmoothAnimations();
         return;
       }
 
       e.preventDefault();
-      if (smoothScrollAnim) {
+      if (smoothScrollAnim !== null) {
         cancelAnimationFrame(smoothScrollAnim);
         smoothScrollAnim = null;
       }
@@ -114,18 +135,21 @@
 
       if (!wheelRunning) {
         wheelRunning = true;
-        requestAnimationFrame(runWheelInertia);
+        wheelRafId = requestAnimationFrame(runWheelInertia);
       }
     }, { passive: false });
 
-    // Cancel wheel interpolation if user grabs scrollbar or uses keyboard arrows/space
+    // Cancel immediately on any manual scroll input (scrollbar drag, keyboard, focus loss)
     window.addEventListener("keydown", function (e) {
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].indexOf(e.key) !== -1) {
         cancelSmoothAnimations();
       }
     });
-    window.addEventListener("mousedown", cancelSmoothAnimations, { passive: true });
+    window.addEventListener("pointerdown", cancelSmoothAnimations, { passive: true });
+    window.addEventListener("mouseup", cancelSmoothAnimations, { passive: true });
+    window.addEventListener("blur", cancelSmoothAnimations, { passive: true });
     window.addEventListener("touchstart", cancelSmoothAnimations, { passive: true });
+    document.addEventListener("mouseleave", cancelSmoothAnimations, { passive: true });
   }
 
   // Smooth anchor navigation
@@ -144,36 +168,42 @@
     smoothScrollTo(top);
   });
 
-  /* ---------- Nav: solid state on scroll ---------- */
+  /* ---------- Nav & Back-to-top + External Scroll Guard ---------- */
   var nav = document.getElementById("nav");
   var backTop = document.getElementById("backTop");
+  var scrollUiPending = false;
 
-  function updateNav() {
-    if (!nav) return;
-    if (window.scrollY > 24) {
-      nav.classList.add("is-solid");
-    } else {
-      nav.classList.remove("is-solid");
+  function updateScrollUi() {
+    scrollUiPending = false;
+    var y = window.scrollY;
+    if (nav) {
+      nav.classList.toggle("is-solid", y > 24);
     }
-  }
-
-  function updateBackTop() {
-    if (!backTop) return;
-    backTop.classList.toggle("is-visible", window.scrollY > 520);
+    if (backTop) {
+      backTop.classList.toggle("is-visible", y > 520);
+    }
   }
 
   if (backTop) {
     backTop.addEventListener("click", function () {
-      smoothScrollTo(0, 700);
+      smoothScrollTo(0, 680);
     });
   }
 
   window.addEventListener("scroll", function () {
-    updateNav();
-    updateBackTop();
+    // Critical scrollbar-drag glitch guard: if scrollY changed outside our RAF write, abort JS scroll immediately
+    if (!writingScroll && (wheelRunning || smoothScrollAnim !== null)) {
+      if (lastProgrammaticY === -1 || Math.abs(Math.round(window.scrollY) - lastProgrammaticY) > 3) {
+        cancelSmoothAnimations();
+      }
+    }
+
+    if (!scrollUiPending) {
+      scrollUiPending = true;
+      requestAnimationFrame(updateScrollUi);
+    }
   }, { passive: true });
-  updateNav();
-  updateBackTop();
+  updateScrollUi();
 
   /* ---------- Nav: mobile menu (supports Escape & focus return) ---------- */
   var toggle = document.getElementById("navToggle");
@@ -313,11 +343,10 @@
           }
         });
       },
-      { threshold: 0.06, rootMargin: "0px 0px -28px 0px" }
+      { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
     );
 
     revealEls.forEach(function (el) {
-      // Reveal above-the-fold hero items smoothly right away
       var rect = el.getBoundingClientRect();
       if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
         requestAnimationFrame(function () {
