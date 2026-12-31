@@ -27,14 +27,6 @@
   var updatedInfo = document.getElementById("estUpdatedInfo");
   var form = document.getElementById("estForm");
 
-  // Milestone stepper elements
-  var stepItems = {
-    1: document.getElementById("estMilestone1"),
-    2: document.getElementById("estMilestone2"),
-    3: document.getElementById("estMilestone3"),
-    4: document.getElementById("estMilestone4")
-  };
-
   // Collapsible Step 1 & Step 2 dropdown triggers + visual grids
   var catTrigger = document.getElementById("estCatTrigger");
   var catTriggerArt = document.getElementById("estCatTriggerArt");
@@ -104,17 +96,27 @@
   var activeFetch = false;
   var hasLoadedOnce = false;
 
-  /* ---------- Collapsible Helpers ---------- */
+  /* ---------- Smooth Collapsible Helpers (CSS Grid + inert) ---------- */
   function setDropdownOpen(trigger, panel, open) {
     if (!trigger || !panel) return;
     trigger.setAttribute("aria-expanded", open ? "true" : "false");
-    panel.hidden = !open;
+    panel.classList.toggle("is-open", open);
+    if (open) {
+      panel.removeAttribute("inert");
+    } else {
+      panel.setAttribute("inert", "");
+    }
   }
 
   function setMainEstimatorOpen(open) {
     if (!mainToggle || !mainPanel) return;
     mainToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    mainPanel.hidden = !open;
+    mainPanel.classList.toggle("is-open", open);
+    if (open) {
+      mainPanel.removeAttribute("inert");
+    } else {
+      mainPanel.setAttribute("inert", "");
+    }
     if (mainToggleLabel) {
       mainToggleLabel.textContent = open ? "Tutup Simulasi Biaya" : "Buka Simulasi Biaya";
     }
@@ -388,25 +390,6 @@
     if (retryBtn) {
       retryBtn.disabled = busy;
     }
-  }
-
-  /* ---------- Milestone Stepper ---------- */
-  function updateMilestones(calc) {
-    var hasCat = Boolean(selectedCategory);
-    var hasModel = Boolean(getSelectedItem());
-    var hasCalcOrCart = Boolean((calc && calc.valid) || cart.length > 0);
-
-    function setStepState(stepEl, status) {
-      if (!stepEl) return;
-      stepEl.classList.remove("is-active", "is-done");
-      if (status === "done") stepEl.classList.add("is-done");
-      if (status === "active") stepEl.classList.add("is-active");
-    }
-
-    setStepState(stepItems[1], hasCat ? "done" : "active");
-    setStepState(stepItems[2], hasModel ? "done" : (hasCat ? "active" : ""));
-    setStepState(stepItems[3], hasCalcOrCart ? "done" : (hasModel ? "active" : ""));
-    setStepState(stepItems[4], hasCalcOrCart ? "active" : "");
   }
 
   /* ---------- Cache ---------- */
@@ -969,7 +952,6 @@
     }
 
     updateTotalsDisplay(calc);
-    updateMilestones(calc);
   }
 
   function renderCart() {

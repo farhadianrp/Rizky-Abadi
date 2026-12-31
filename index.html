@@ -164,11 +164,12 @@
 <body>
   <a class="skip-link" href="#konten-utama">Lewati ke konten utama</a>
 
-  <!-- ============ NAVIGATION (Selalu putih, menu rata kiri, tanpa tombol WA) ============ -->
+  <!-- ============ NAVIGATION (Logo tanpa background seperti versi awal, menu rectangle putih rata kanan) ============ -->
   <header class="nav" id="nav">
     <div class="container nav__inner">
       <a href="#beranda" class="nav__brand" aria-label="Rizky Abadi, beranda">
-        <img src="assets/img/brand/logo-full.png" alt="Rizky Abadi General Contractor &amp; Trading" class="nav__logo" width="866" height="240">
+        <img src="assets/img/brand/logo-full-white.png" alt="Rizky Abadi General Contractor &amp; Trading" class="nav__logo nav__logo--white" width="866" height="240">
+        <img src="assets/img/brand/logo-full.png" alt="" aria-hidden="true" class="nav__logo nav__logo--color" width="866" height="240">
       </a>
 
       <nav class="nav__links" id="navLinks" aria-label="Navigasi utama">
@@ -224,296 +225,239 @@
       </div>
     </section>
 
-    <!-- ============ SIMULASI ESTIMASI HARGA (Tepat di bawah Hero, awal tertutup) ============ -->
+    <!-- ============ SIMULASI ESTIMASI HARGA (Menggantikan Trust Strip, background putih, rata tengah) ============ -->
     <section class="estimator" id="estimasi" aria-labelledby="estimasiHeading">
       <div class="container">
-        <!-- Banner Tertutup Awal: MAU CEK HARGA? -->
         <div class="est-banner reveal">
-          <div class="est-banner__copy">
-            <p class="section__eyebrow">
-              <svg class="eyebrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="4" y="3" width="16" height="18"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="13" x2="10" y2="13"/><line x1="14" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="16" y2="17"/></svg>
-              Simulasi Biaya
-            </p>
-            <h2 class="section__title est-banner__title" id="estimasiHeading">MAU CEK HARGA?</h2>
-            <p class="est-banner__desc">Hitung perkiraan biaya pagar, kanopi, pintu harmonika, atau railing dalam 4 langkah mudah.</p>
-          </div>
-
+          <h2 class="section__title est-banner__title" id="estimasiHeading">Mau Cek Harga?</h2>
           <button type="button" class="btn btn--primary est-banner__toggle" id="estMainToggle" aria-expanded="false" aria-controls="estPanel">
             <span id="estMainToggleLabel">Buka Simulasi Biaya</span>
             <svg class="icon est-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
         </div>
 
-        <!-- Konten Simulasi (tersembunyi di awal, dibuka via tombol dropdown di atas) -->
-        <div class="est-panel" id="estPanel" hidden>
-          <div class="est-panel__bar">
-            <p class="estimator__updated" id="estUpdatedInfo" aria-live="polite"></p>
-            <button type="button" class="est-refresh" id="estRefreshBtn">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2.3 5.7"/><path d="M20 4v7h-7"/></svg>
-              Muat ulang harga
-            </button>
-          </div>
-
-          <!-- State: Loading -->
-          <div class="est-state" id="estLoading" role="status" aria-live="polite" hidden>
-            <p class="est-state__title">Memuat daftar harga terbaru...</p>
-            <p class="est-state__desc">Sedang menyinkronkan jenis pekerjaan dan tarif satuan dari Google Spreadsheet.</p>
-          </div>
-
-          <!-- State: Error / Belum terhubung -->
-          <div class="est-state est-state--error" id="estError" role="alert" hidden>
-            <p class="est-state__title" id="estErrorTitle">Daftar harga belum dapat dimuat</p>
-            <p class="est-state__desc" id="estErrorDesc">Terjadi kendala saat mengambil data harga.</p>
-            <div class="est-state__actions">
-              <button type="button" class="btn btn--primary" id="estRetryBtn">Coba Muat Ulang</button>
-              <a href="https://wa.me/6287776363120?text=Halo%20Rizky%20Abadi%2C%20saya%20ingin%20tanya%20estimasi%20biaya." class="btn btn--outline" target="_blank" rel="noopener">Tanya Estimasi via WhatsApp</a>
-            </div>
-          </div>
-
-          <!-- State: Empty -->
-          <div class="est-state" id="estEmpty" role="status" hidden>
-            <p class="est-state__title">Belum ada item aktif di daftar harga</p>
-            <p class="est-state__desc">Silakan tambahkan item dengan status Aktif = YA di tab DaftarHarga pada Google Spreadsheet, lalu klik Muat ulang harga.</p>
-          </div>
-
-          <!-- State: Ready Workbench -->
-          <div class="est-ready" id="estWorkbench" hidden>
-            <!-- Milestone Stepper 4 Langkah -->
-            <ol class="est-milestones" aria-label="Tahapan simulasi estimasi biaya">
-              <li class="est-milestone is-active" id="estMilestone1">
-                <span class="est-milestone__num" aria-hidden="true">1</span>
-                <span class="est-milestone__text">
-                  <strong>Jenis Pekerjaan</strong>
-                  <span>Pilih kategori</span>
-                </span>
-              </li>
-              <li class="est-milestone" id="estMilestone2">
-                <span class="est-milestone__num" aria-hidden="true">2</span>
-                <span class="est-milestone__text">
-                  <strong>Model &amp; Bahan</strong>
-                  <span>Pilih spesifikasi</span>
-                </span>
-              </li>
-              <li class="est-milestone" id="estMilestone3">
-                <span class="est-milestone__num" aria-hidden="true">3</span>
-                <span class="est-milestone__text">
-                  <strong>Isi Ukuran</strong>
-                  <span>Hitung otomatis</span>
-                </span>
-              </li>
-              <li class="est-milestone" id="estMilestone4">
-                <span class="est-milestone__num" aria-hidden="true">4</span>
-                <span class="est-milestone__text">
-                  <strong>Ringkasan Estimasi</strong>
-                  <span>Kirim WhatsApp</span>
-                </span>
-              </li>
-            </ol>
-
-            <div class="est-workbench">
-              <form class="est-form" id="estForm" novalidate>
-                <!-- Langkah 1: Dropdown Collapsible berisi Kartu Kategori Flat Vector -->
-                <div class="est-step">
-                  <div class="est-step__head">
-                    <span class="est-step__badge" aria-hidden="true">1</span>
-                    <div>
-                      <p class="est-step__label">Langkah 1</p>
-                      <h3 class="est-step__title">Pilih jenis pekerjaan</h3>
-                    </div>
-                  </div>
-
-                  <button type="button" class="est-dd-trigger" id="estCatTrigger" aria-expanded="false" aria-controls="estCatPanel">
-                    <span class="est-dd-trigger__art" id="estCatTriggerArt" aria-hidden="true"></span>
-                    <span class="est-dd-trigger__body">
-                      <span class="est-dd-trigger__title" id="estCatTriggerTitle">Pilih kategori</span>
-                      <span class="est-dd-trigger__sub" id="estCatTriggerSub">Klik untuk membuka pilihan bergambar</span>
-                    </span>
-                    <span class="est-dd-trigger__action">
-                      <span>Pilih</span>
-                      <svg class="icon est-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </span>
-                  </button>
-
-                  <div class="est-dd-panel" id="estCatPanel" hidden>
-                    <div class="est-cat-grid" id="estCategoryGrid" role="group" aria-label="Pilih kategori pekerjaan"></div>
-                  </div>
-                </div>
-
-                <!-- Langkah 2: Dropdown Collapsible berisi Kartu Model & Bahan -->
-                <div class="est-step">
-                  <div class="est-step__head">
-                    <span class="est-step__badge" aria-hidden="true">2</span>
-                    <div>
-                      <p class="est-step__label">Langkah 2</p>
-                      <h3 class="est-step__title">Pilih model &amp; bahan</h3>
-                    </div>
-                  </div>
-
-                  <button type="button" class="est-dd-trigger est-dd-trigger--model" id="estModelTrigger" aria-expanded="false" aria-controls="estModelPanel">
-                    <span class="est-dd-trigger__body">
-                      <span class="est-dd-trigger__title" id="estModelTriggerTitle">Pilih model &amp; bahan</span>
-                      <span class="est-dd-trigger__sub" id="estModelTriggerSub">Klik untuk melihat pilihan dan tarif</span>
-                    </span>
-                    <span class="est-dd-trigger__action">
-                      <span>Pilih</span>
-                      <svg class="icon est-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </span>
-                  </button>
-
-                  <div class="est-dd-panel" id="estModelPanel" hidden>
-                    <div class="est-model-grid" id="estModelGrid" role="group" aria-label="Pilih model dan bahan"></div>
-                  </div>
-
-                  <div class="est-item-info" id="estSelectedInfo" aria-live="polite" hidden>
-                    <p class="est-item-info__spec" id="estItemSpec"></p>
-                    <p class="est-item-info__rate" id="estItemRate"></p>
-                  </div>
-                </div>
-
-                <!-- Langkah 3: Ukuran + Panduan Visual -->
-                <div class="est-step">
-                  <div class="est-step__head">
-                    <span class="est-step__badge" aria-hidden="true">3</span>
-                    <div>
-                      <p class="est-step__label">Langkah 3</p>
-                      <h3 class="est-step__title">Masukkan perkiraan ukuran</h3>
-                    </div>
-                  </div>
-                  <p class="est-step__hint">Tidak perlu persis, ukuran perkiraan sudah cukup untuk menghitung kisaran biaya.</p>
-
-                  <div class="est-dim-guide">
-                    <div class="est-dim-guide__diagram" id="estDimDiagram"></div>
-                    <div class="est-dim-guide__body">
-                      <p class="est-dim-guide__title">Panduan cepat cara ukur:</p>
-                      <p class="est-dim-guide__caption" id="estDimCaption"></p>
-                      <div class="est-presets">
-                        <span class="est-presets__label">Atau coba contoh ukuran:</span>
-                        <div class="est-presets__list" id="estDimPresets"></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="est-fields est-fields--two">
-                    <div class="est-field" id="estDimPrimaryGroup">
-                      <label for="estDimPrimary" id="estDimPrimaryLabel">Panjang</label>
-                      <div class="est-input-unit">
-                        <input type="number" id="estDimPrimary" inputmode="decimal" min="0.1" step="0.1" placeholder="Mis. 4">
-                        <span class="est-input-unit__tag" id="estDimPrimaryUnit">meter</span>
-                      </div>
-                    </div>
-                    <div class="est-field" id="estDimSecondaryGroup">
-                      <label for="estDimSecondary" id="estDimSecondaryLabel">Lebar</label>
-                      <div class="est-input-unit">
-                        <input type="number" id="estDimSecondary" inputmode="decimal" min="0.1" step="0.1" placeholder="Mis. 3">
-                        <span class="est-input-unit__tag" id="estDimSecondaryUnit">meter</span>
-                      </div>
-                    </div>
-                  </div>
-                  <p class="est-helper" id="estDimHelper"></p>
-                </div>
-
-                <!-- Opsional: Tambahan -->
-                <div class="est-step" id="estAddonsWrap" hidden>
-                  <p class="est-step__label">Opsional</p>
-                  <h3 class="est-step__title">Pekerjaan tambahan (centang bila perlu)</h3>
-                  <div class="est-addons" id="estAddonsList"></div>
-                </div>
-
-                <p class="est-form-error" id="estFormError" role="alert" hidden></p>
-
-                <div class="est-form__actions">
-                  <button type="button" class="btn btn--outline" id="estAddItemBtn">Tambah ke Daftar Estimasi</button>
-                  <button type="button" class="est-link-reset" id="estResetBtn">Reset ukuran</button>
-                </div>
-              </form>
-
-              <!-- Langkah 4: Ringkasan Estimasi Sticky -->
-              <aside class="est-summary" aria-label="Langkah 4: Ringkasan simulasi estimasi">
-                <div class="est-step__head est-summary__head">
-                  <span class="est-step__badge" aria-hidden="true">4</span>
-                  <div>
-                    <p class="est-step__label">Langkah 4</p>
-                    <h3 class="est-summary__title" id="estSummaryTitle">Ringkasan estimasi</h3>
-                  </div>
-                </div>
-
-                <p class="est-summary__empty" id="estSummaryEmpty">
-                  Isi ukuran pada Langkah 3 (atau klik contoh ukuran) untuk melihat perkiraan biaya secara otomatis.
-                </p>
-
-                <div class="est-live" id="estSummaryLive" hidden>
-                  <p class="est-live__heading" id="estLiveLabel"></p>
-                  <dl class="est-breakdown">
-                    <div class="est-breakdown__row">
-                      <dt>Volume hitung</dt>
-                      <dd id="estLiveVolume"></dd>
-                    </div>
-                    <div class="est-breakdown__row">
-                      <dt>Biaya utama</dt>
-                      <dd id="estLiveBaseCost"></dd>
-                    </div>
-                    <div class="est-breakdown__row" id="estLiveAddonRow" hidden>
-                      <dt>Opsi tambahan</dt>
-                      <dd id="estLiveAddonCost"></dd>
-                    </div>
-                  </dl>
-                  <p class="est-min-note" id="estLiveMinNote" hidden></p>
-                </div>
-
-                <div class="est-cart" id="estCartWrap" hidden>
-                  <div class="est-cart__head">
-                    <p>Daftar item tersimpan</p>
-                    <button type="button" class="est-cart__clear" id="estClearCartBtn">Kosongkan</button>
-                  </div>
-                  <ul class="est-cart__list" id="estCartList"></ul>
-                </div>
-
-                <div class="est-total">
-                  <p class="est-total__label">Kisaran total estimasi</p>
-                  <p class="est-total__value" id="estTotalValue" aria-live="polite">Belum ada hitungan</p>
-                </div>
-
-                <p class="est-feedback" id="estFeedback" role="status" aria-live="polite" hidden></p>
-
-                <button type="button" class="btn btn--primary est-summary__cta" id="estWaBtn" disabled>
-                  <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-                  Kirim Estimasi ke WhatsApp
+        <!-- Konten Simulasi (animasi dropdown halus via CSS Grid) -->
+        <div class="est-collapse est-panel-collapse" id="estPanel" inert>
+          <div class="est-collapse__inner">
+            <div class="est-panel">
+              <div class="est-panel__bar">
+                <p class="estimator__updated" id="estUpdatedInfo" aria-live="polite"></p>
+                <button type="button" class="est-refresh" id="estRefreshBtn">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+                  Muat ulang harga
                 </button>
+              </div>
 
-                <p class="est-disclaimer" id="estDisclaimer">
-                  Angka di atas adalah estimasi awal berdasarkan ukuran kasar Anda. Harga pasti
-                  ditetapkan setelah survei, pengukuran presisi, dan pemilihan ketebalan material.
-                </p>
-              </aside>
+              <!-- State: Loading -->
+              <div class="est-state" id="estLoading" role="status" aria-live="polite" hidden>
+                <p class="est-state__title">Memuat daftar harga terbaru...</p>
+                <p class="est-state__desc">Sedang menyinkronkan jenis pekerjaan dan tarif satuan dari Google Spreadsheet.</p>
+              </div>
+
+              <!-- State: Error / Belum terhubung -->
+              <div class="est-state est-state--error" id="estError" role="alert" hidden>
+                <p class="est-state__title" id="estErrorTitle">Daftar harga belum dapat dimuat</p>
+                <p class="est-state__desc" id="estErrorDesc">Terjadi kendala saat mengambil data harga.</p>
+                <div class="est-state__actions">
+                  <button type="button" class="btn btn--primary" id="estRetryBtn">Coba Muat Ulang</button>
+                  <a href="https://wa.me/6287776363120?text=Halo%20Rizky%20Abadi%2C%20saya%20ingin%20tanya%20estimasi%20biaya." class="btn btn--outline" target="_blank" rel="noopener">Tanya Estimasi via WhatsApp</a>
+                </div>
+              </div>
+
+              <!-- State: Empty -->
+              <div class="est-state" id="estEmpty" role="status" hidden>
+                <p class="est-state__title">Belum ada item aktif di daftar harga</p>
+                <p class="est-state__desc">Silakan tambahkan item dengan status Aktif = YA di tab DaftarHarga pada Google Spreadsheet, lalu klik Muat ulang harga.</p>
+              </div>
+
+              <!-- State: Ready Workbench -->
+              <div class="est-ready" id="estWorkbench" hidden>
+                <div class="est-workbench">
+                  <form class="est-form" id="estForm" novalidate>
+                    <!-- Langkah 1: Dropdown Halus berisi Kartu Kategori Flat Vector -->
+                    <div class="est-step">
+                      <div class="est-step__head">
+                        <span class="est-step__badge" aria-hidden="true">1</span>
+                        <div>
+                          <p class="est-step__label">Langkah 1</p>
+                          <h3 class="est-step__title">Pilih jenis pekerjaan</h3>
+                        </div>
+                      </div>
+
+                      <button type="button" class="est-dd-trigger" id="estCatTrigger" aria-expanded="false" aria-controls="estCatPanel">
+                        <span class="est-dd-trigger__art" id="estCatTriggerArt" aria-hidden="true"></span>
+                        <span class="est-dd-trigger__body">
+                          <span class="est-dd-trigger__title" id="estCatTriggerTitle">Pilih kategori</span>
+                          <span class="est-dd-trigger__sub" id="estCatTriggerSub">Klik untuk membuka pilihan bergambar</span>
+                        </span>
+                        <span class="est-dd-trigger__action">
+                          <span>Pilih</span>
+                          <svg class="icon est-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </span>
+                      </button>
+
+                      <div class="est-collapse est-dd-collapse" id="estCatPanel" inert>
+                        <div class="est-collapse__inner">
+                          <div class="est-dd-panel">
+                            <div class="est-cat-grid" id="estCategoryGrid" role="group" aria-label="Pilih kategori pekerjaan"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Langkah 2: Dropdown Halus berisi Kartu Model & Bahan -->
+                    <div class="est-step">
+                      <div class="est-step__head">
+                        <span class="est-step__badge" aria-hidden="true">2</span>
+                        <div>
+                          <p class="est-step__label">Langkah 2</p>
+                          <h3 class="est-step__title">Pilih model &amp; bahan</h3>
+                        </div>
+                      </div>
+
+                      <button type="button" class="est-dd-trigger est-dd-trigger--model" id="estModelTrigger" aria-expanded="false" aria-controls="estModelPanel">
+                        <span class="est-dd-trigger__body">
+                          <span class="est-dd-trigger__title" id="estModelTriggerTitle">Pilih model &amp; bahan</span>
+                          <span class="est-dd-trigger__sub" id="estModelTriggerSub">Klik untuk melihat pilihan dan tarif</span>
+                        </span>
+                        <span class="est-dd-trigger__action">
+                          <span>Pilih</span>
+                          <svg class="icon est-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </span>
+                      </button>
+
+                      <div class="est-collapse est-dd-collapse" id="estModelPanel" inert>
+                        <div class="est-collapse__inner">
+                          <div class="est-dd-panel">
+                            <div class="est-model-grid" id="estModelGrid" role="group" aria-label="Pilih model dan bahan"></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="est-item-info" id="estSelectedInfo" aria-live="polite" hidden>
+                        <p class="est-item-info__spec" id="estItemSpec"></p>
+                        <p class="est-item-info__rate" id="estItemRate"></p>
+                      </div>
+                    </div>
+
+                    <!-- Langkah 3: Ukuran + Panduan Visual -->
+                    <div class="est-step">
+                      <div class="est-step__head">
+                        <span class="est-step__badge" aria-hidden="true">3</span>
+                        <div>
+                          <p class="est-step__label">Langkah 3</p>
+                          <h3 class="est-step__title">Masukkan perkiraan ukuran</h3>
+                        </div>
+                      </div>
+                      <p class="est-step__hint">Tidak perlu persis, ukuran perkiraan sudah cukup untuk menghitung kisaran biaya.</p>
+
+                      <div class="est-dim-guide">
+                        <div class="est-dim-guide__diagram" id="estDimDiagram"></div>
+                        <div class="est-dim-guide__body">
+                          <p class="est-dim-guide__title">Panduan cepat cara ukur:</p>
+                          <p class="est-dim-guide__caption" id="estDimCaption"></p>
+                          <div class="est-presets">
+                            <span class="est-presets__label">Atau coba contoh ukuran:</span>
+                            <div class="est-presets__list" id="estDimPresets"></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="est-fields est-fields--two">
+                        <div class="est-field" id="estDimPrimaryGroup">
+                          <label for="estDimPrimary" id="estDimPrimaryLabel">Panjang</label>
+                          <div class="est-input-unit">
+                            <input type="number" id="estDimPrimary" inputmode="decimal" min="0.1" step="0.1" placeholder="Mis. 4">
+                            <span class="est-input-unit__tag" id="estDimPrimaryUnit">meter</span>
+                          </div>
+                        </div>
+                        <div class="est-field" id="estDimSecondaryGroup">
+                          <label for="estDimSecondary" id="estDimSecondaryLabel">Lebar</label>
+                          <div class="est-input-unit">
+                            <input type="number" id="estDimSecondary" inputmode="decimal" min="0.1" step="0.1" placeholder="Mis. 3">
+                            <span class="est-input-unit__tag" id="estDimSecondaryUnit">meter</span>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="est-helper" id="estDimHelper"></p>
+                    </div>
+
+                    <!-- Opsional: Tambahan -->
+                    <div class="est-step" id="estAddonsWrap" hidden>
+                      <p class="est-step__label">Opsional</p>
+                      <h3 class="est-step__title">Pekerjaan tambahan (centang bila perlu)</h3>
+                      <div class="est-addons" id="estAddonsList"></div>
+                    </div>
+
+                    <p class="est-form-error" id="estFormError" role="alert" hidden></p>
+
+                    <div class="est-form__actions">
+                      <button type="button" class="btn btn--outline" id="estAddItemBtn">Tambah ke Daftar Estimasi</button>
+                      <button type="button" class="est-link-reset" id="estResetBtn">Reset ukuran</button>
+                    </div>
+                  </form>
+
+                  <!-- Langkah 4: Ringkasan Estimasi Sticky -->
+                  <aside class="est-summary" aria-label="Langkah 4: Ringkasan simulasi estimasi">
+                    <div class="est-step__head est-summary__head">
+                      <span class="est-step__badge" aria-hidden="true">4</span>
+                      <div>
+                        <p class="est-step__label">Langkah 4</p>
+                        <h3 class="est-summary__title" id="estSummaryTitle">Ringkasan estimasi</h3>
+                      </div>
+                    </div>
+
+                    <p class="est-summary__empty" id="estSummaryEmpty">
+                      Isi ukuran pada Langkah 3 (atau klik contoh ukuran) untuk melihat perkiraan biaya secara otomatis.
+                    </p>
+
+                    <div class="est-live" id="estSummaryLive" hidden>
+                      <p class="est-live__heading" id="estLiveLabel"></p>
+                      <dl class="est-breakdown">
+                        <div class="est-breakdown__row">
+                          <dt>Volume hitung</dt>
+                          <dd id="estLiveVolume"></dd>
+                        </div>
+                        <div class="est-breakdown__row">
+                          <dt>Biaya utama</dt>
+                          <dd id="estLiveBaseCost"></dd>
+                        </div>
+                        <div class="est-breakdown__row" id="estLiveAddonRow" hidden>
+                          <dt>Opsi tambahan</dt>
+                          <dd id="estLiveAddonCost"></dd>
+                        </div>
+                      </dl>
+                      <p class="est-min-note" id="estLiveMinNote" hidden></p>
+                    </div>
+
+                    <div class="est-cart" id="estCartWrap" hidden>
+                      <div class="est-cart__head">
+                        <p>Daftar item tersimpan</p>
+                        <button type="button" class="est-cart__clear" id="estClearCartBtn">Kosongkan</button>
+                      </div>
+                      <ul class="est-cart__list" id="estCartList"></ul>
+                    </div>
+
+                    <div class="est-total">
+                      <p class="est-total__label">Kisaran total estimasi</p>
+                      <p class="est-total__value" id="estTotalValue" aria-live="polite">Belum ada hitungan</p>
+                    </div>
+
+                    <p class="est-feedback" id="estFeedback" role="status" aria-live="polite" hidden></p>
+
+                    <button type="button" class="btn btn--primary est-summary__cta" id="estWaBtn" disabled>
+                      <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                      Kirim Estimasi ke WhatsApp
+                    </button>
+
+                    <p class="est-disclaimer" id="estDisclaimer">
+                      Angka di atas adalah estimasi awal berdasarkan ukuran kasar Anda. Harga pasti
+                      ditetapkan setelah survei, pengukuran presisi, dan pemilihan ketebalan material.
+                    </p>
+                  </aside>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ TRUST ============ -->
-    <section class="trust" aria-label="Keunggulan Rizky Abadi">
-      <div class="container">
-        <div class="trust__grid" data-stagger>
-          <div class="trust__item reveal">
-            <svg class="icon trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3 4 6.5V12c0 4.8 3.4 8.2 8 9.5 4.6-1.3 8-4.7 8-9.5V6.5L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.5-4.7"/></svg>
-            <h3>Sejak 1998</h3>
-            <p>Menekuni fabrikasi dan konstruksi besi untuk rumah, ruko, serta gudang selama puluhan tahun.</p>
-          </div>
-          <div class="trust__item reveal">
-            <svg class="icon trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 17 17 4l3 3L7 20H4v-3Z"/><path d="m14 7 3 3"/><path d="m9 12 2 2"/><path d="m6.5 14.5 1.5 1.5"/></svg>
-            <h3>Custom Ukuran &amp; Desain</h3>
-            <p>Ukuran dan model dibuat mengikuti bukaan serta kondisi asli properti Anda.</p>
-          </div>
-          <div class="trust__item reveal">
-            <svg class="icon trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M12 4v16"/><path d="M4 12h16"/></svg>
-            <h3>Pengerjaan Presisi</h3>
-            <p>Dihitung dan diukur sejak awal agar pas dari sisi kekuatan, bukaan, dan fungsi.</p>
-          </div>
-          <div class="trust__item reveal">
-            <svg class="icon trust__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8"/><path d="M8 12h5"/></svg>
-            <h3>Konsultasi Gratis</h3>
-            <p>Diskusikan ukuran, pilihan material, dan jadwal survei lewat WhatsApp tanpa biaya.</p>
           </div>
         </div>
       </div>
